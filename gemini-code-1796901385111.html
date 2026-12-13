@@ -1,0 +1,1654 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Analisis Screen Time, Perilaku Internet &amp; Media Sosial — Indonesia vs Global</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js 4.4.1 & Annotation Plugin 3.0.1 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .tab-active {
+            background-color: #0d9488;
+            color: #ffffff;
+            box-shadow: 0 4px 10px -1px rgba(13, 148, 136, 0.35);
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-teal-100 selection:text-teal-900">
+
+    <!-- ===================================================================== -->
+    <!-- HEADER & TOMBOL AKSI CEPAT                                            -->
+    <!-- ===================================================================== -->
+    <header class="bg-gradient-to-r from-slate-900 via-slate-800 to-teal-950 text-white shadow-lg border-b border-slate-700/60">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <div>
+                    <!-- Badge Kategori -->
+                    <div class="flex flex-wrap items-center gap-2 mb-2.5">
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold tracking-wide uppercase bg-teal-500/20 text-teal-300 border border-teal-400/30">
+                            <svg class="w-3.5 h-3.5 mr-1.5" fill="currentColor" viewBox="0 0 20 20"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"/></svg>
+                            Analisis Perilaku Digital
+                        </span>
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-amber-500/20 text-amber-300 border border-amber-400/30">
+                            Cakupan: Indonesia vs Global
+                        </span>
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-slate-700/80 text-slate-200 border border-slate-600">
+                            Acuan Kesehatan Kemenkes &amp; IDAI
+                        </span>
+                    </div>
+                    <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-white leading-snug">
+                        Dashboard Analisis Screen Time, Perilaku Internet &amp; Penggunaan Media Sosial
+                    </h1>
+                    <p class="text-slate-300 text-xs sm:text-sm mt-1.5">
+                        Komparasi Indonesia vs Global &amp; Batas Kesehatan <span class="text-teal-300 font-medium">(DataReportal • APJII • Databoks • Statista • DemandSage • Kemenkes)</span>
+                    </p>
+                </div>
+
+                <!-- Tombol Aksi di Kanan Atas Header -->
+                <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                    <button onclick="openDataModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/40 transition flex items-center gap-1.5" title="Ubah angka simulasi dengan data resmi">
+                        <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                        Sesuaikan Data
+                    </button>
+                    <button onclick="switchTab('all')" id="btn-mode-all" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/15 transition flex items-center gap-1.5">
+                        <svg class="w-4 h-4 text-teal-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+                        Tampilan Lengkap
+                    </button>
+                    <button onclick="copyExecutiveSummary()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-teal-600 hover:bg-teal-500 text-white shadow-sm transition flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+                        Salin Ringkasan Presentasi
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sticky Navigation Tabs -->
+        <nav class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-t border-slate-800">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center space-x-1.5 overflow-x-auto py-2.5 no-scrollbar" role="tablist">
+                    <button onclick="switchTab('overview')" data-tab="overview" class="nav-tab tab-active whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all">
+                        1. Ringkasan &amp; KPI Utama
+                    </button>
+                    <button onclick="switchTab('comparison')" data-tab="comparison" class="nav-tab text-slate-300 hover:text-white hover:bg-slate-800 whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all">
+                        2. Indonesia vs Global
+                    </button>
+                    <button onclick="switchTab('trends')" data-tab="trends" class="nav-tab text-slate-300 hover:text-white hover:bg-slate-800 whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all">
+                        3. Tren &amp; Perilaku Platform
+                    </button>
+                    <button onclick="switchTab('health')" data-tab="health" class="nav-tab text-slate-300 hover:text-white hover:bg-slate-800 whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all">
+                        4. Batasan Kesehatan &amp; Simulasi
+                    </button>
+                    <button onclick="switchTab('sources')" data-tab="sources" class="nav-tab text-slate-300 hover:text-white hover:bg-slate-800 whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all">
+                        5. Kesimpulan &amp; Sumber Data
+                    </button>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- KONTEN UTAMA DASHBOARD                                                -->
+    <!-- ===================================================================== -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+
+        <!-- Toast Notification Melayang -->
+        <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300">
+            <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl border border-teal-500/40 flex items-center gap-3 text-xs sm:text-sm font-medium">
+                <span class="w-2.5 h-2.5 rounded-full bg-teal-400 animate-ping"></span>
+                <span id="toast-message">Ringkasan berhasil disalin ke clipboard!</span>
+            </div>
+        </div>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 1: RINGKASAN & KPI UTAMA (PRINSIP 1 & PRINSIP 2 SYNCHRO)          -->
+        <!-- ===================================================================== -->
+        <section id="sec-overview" class="dashboard-section space-y-6 fade-in">
+            <!-- 4 KPI Card di Baris Paling Atas -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
+                <!-- KPI 1: Rata-Rata Screen Time Harian RI -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 hover:shadow-md transition">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Screen Time Harian RI</p>
+                            <div class="mt-2 flex items-baseline gap-1.5">
+                                <span id="kpi-ri-internet" class="text-3xl font-extrabold text-slate-900">7,60</span>
+                                <span class="text-sm font-medium text-slate-500">jam/hari</span>
+                            </div>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-rose-50 text-rose-600">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs gap-2">
+                        <span class="text-slate-500">Batas Rekreasi: <strong id="kpi-kemenkes-ref" class="text-slate-700">&le; 2–3 jam</strong></span>
+                        <span id="kpi-ri-internet-badge" class="inline-flex items-center px-2 py-0.5 rounded-md font-semibold bg-rose-100 text-rose-700">
+                            +5,60 jam vs Batas Sehat
+                        </span>
+                    </div>
+                </div>
+
+                <!-- KPI 2: Durasi Media Sosial Harian RI -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 hover:shadow-md transition">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Media Sosial Harian RI</p>
+                            <div class="mt-2 flex items-baseline gap-1.5">
+                                <span id="kpi-ri-socmed" class="text-3xl font-extrabold text-slate-900">3,20</span>
+                                <span class="text-sm font-medium text-slate-500">jam/hari</span>
+                            </div>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-indigo-50 text-indigo-600">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z"/></svg>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs gap-2">
+                        <span class="text-slate-500">Global: <strong id="kpi-global-socmed-ref" class="text-slate-700">2,40 jam</strong></span>
+                        <span id="kpi-ri-socmed-badge" class="inline-flex items-center px-2 py-0.5 rounded-md font-semibold bg-indigo-100 text-indigo-800">
+                            +0,80 jam vs Global
+                        </span>
+                    </div>
+                </div>
+
+                <!-- KPI 3: Tingkat Penetrasi Internet RI (APJII 2026) -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 hover:shadow-md transition">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Penetrasi Internet RI</p>
+                            <div class="mt-2 flex items-baseline gap-1.5">
+                                <span id="kpi-ri-penetration" class="text-3xl font-extrabold text-slate-900">80,5%</span>
+                                <span class="text-sm font-medium text-slate-500">populasi</span>
+                            </div>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-teal-50 text-teal-600">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs gap-2">
+                        <span class="text-slate-500">APJII 2026: <strong id="kpi-pen-growth" class="text-teal-700">+1,0 poin YoY</strong></span>
+                        <span class="inline-flex items-center px-2 py-0.5 rounded-md font-semibold bg-teal-100 text-teal-800">
+                            Terkoneksi Aktif
+                        </span>
+                    </div>
+                </div>
+
+                <!-- KPI 4: Status Risiko Kesehatan Digital -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 hover:shadow-md transition">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Status Risiko Kesehatan</p>
+                            <div class="mt-2 flex items-center gap-2">
+                                <span id="kpi-risk-status" class="text-2xl font-extrabold text-rose-600">Melebihi Batas</span>
+                            </div>
+                        </div>
+                        <div id="kpi-risk-icon-bg" class="p-2.5 rounded-xl bg-amber-50 text-amber-600">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs gap-2">
+                        <span class="text-slate-500">Acuan: <strong class="text-slate-700">Alodokter / Kemenkes</strong></span>
+                        <span id="kpi-risk-badge" class="inline-flex items-center px-2 py-0.5 rounded-md font-semibold bg-rose-100 text-rose-800">
+                            Risiko Kelelahan Mata
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel Konteks & Grafik Ringkasan (Grid 1:2) -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Kartu Kiri: Pertanyaan Utama & Kesimpulan Utama -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 flex flex-col justify-between">
+                    <div>
+                        <span class="inline-block px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold uppercase tracking-wider mb-3">
+                            Prinsip 1: Tujuan Jelas
+                        </span>
+                        <h2 class="text-lg font-bold text-slate-900 mb-2">
+                            Apakah durasi layar masyarakat kita sudah melewati batas sehat?
+                        </h2>
+                        <p class="text-sm text-slate-600 leading-relaxed mb-4">
+                            Penggunaan gawai kini menyatu dengan aktivitas kuliah, kerja, dan hiburan. Namun, paparan layar berlebihan memicu <strong>Computer Vision Syndrome (CVS)</strong>, gangguan kualitas tidur, dan penurunan konsentrasi belajar.
+                        </p>
+                        <!-- Kotak Sorotan Kesimpulan Utama -->
+                        <div class="bg-teal-50/70 border border-teal-200/80 rounded-xl p-4 text-xs text-teal-950 space-y-1.5">
+                            <p class="font-bold flex items-center gap-1.5 text-teal-900">
+                                <svg class="w-4 h-4 text-teal-600 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>
+                                Kesimpulan Utama
+                            </p>
+                            <p class="leading-relaxed">
+                                Rata-rata konsumsi media sosial harian di Indonesia (<strong><span id="ctx-ri-socmed">3,20</span> jam/hari</strong>) telah melampaui rata-rata global (<strong><span id="ctx-gl-socmed">2,40</span> jam/hari</strong>) sekaligus melewati batas sehat layar rekreasi harian Kemenkes (<strong>&le; 2,00 jam/hari</strong> di luar kerja/belajar).
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Lompat Cepat -->
+                    <div class="mt-5 pt-4 border-t border-slate-100 flex flex-wrap gap-2">
+                        <button onclick="switchTab('health')" class="text-xs font-semibold text-white bg-teal-600 hover:bg-teal-500 px-3 py-2 rounded-xl transition">
+                            Simulasi Screen Time Saya &rarr;
+                        </button>
+                        <button onclick="switchTab('comparison')" class="text-xs font-semibold text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3 py-2 rounded-xl transition">
+                            Detail RI vs Global &rarr;
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Kartu Kanan: Horizontal Bar Chart + 3 Kotak Ringkasan -->
+                <div class="lg:col-span-2 bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 flex flex-col justify-between">
+                    <div>
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                            <div>
+                                <h3 class="text-base font-bold text-slate-900">Durasi Layar Indonesia vs Rata-Rata Global vs Batas Sehat Kemenkes</h3>
+                                <p class="text-xs text-slate-500">Perbandingan langsung dalam satuan seragam jam/hari (DataReportal, Databoks, Statista, DemandSage &amp; Kemenkes)</p>
+                            </div>
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 shrink-0">
+                                Garis Batas: 2,00 Jam/Hari
+                            </span>
+                        </div>
+                        <div class="h-64 w-full">
+                            <canvas id="chartOverviewBenchmark"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- 3 Kotak Ringkasan Angka di Bawah Grafik -->
+                    <div class="mt-4 grid grid-cols-3 gap-2.5 text-center bg-slate-50 p-3.5 rounded-xl border border-slate-200/70 text-xs">
+                        <div>
+                            <span class="text-slate-500 block">Total Internet RI</span>
+                            <strong id="summary-ri-total" class="text-slate-900 text-sm sm:text-base font-extrabold">7,60 jam/hari</strong>
+                        </div>
+                        <div class="border-x border-slate-200">
+                            <span class="text-slate-500 block">Media Sosial RI</span>
+                            <strong id="summary-ri-socmed" class="text-indigo-700 text-sm sm:text-base font-extrabold">3,20 jam/hari</strong>
+                        </div>
+                        <div>
+                            <span class="text-slate-500 block">Batas Sehat Rekreasi</span>
+                            <strong id="summary-health-cap" class="text-teal-700 text-sm sm:text-base font-extrabold">&le; 2,00 jam/hari</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 2: PERBANDINGAN INDONESIA VS GLOBAL (PRINSIP 3, 4 & 6 SYNCHRO)    -->
+        <!-- ===================================================================== -->
+        <section id="sec-comparison" class="dashboard-section space-y-6 fade-in">
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-teal-600">Prinsip 3 &amp; 4: Visualisasi Tepat &amp; KPI Berkonteks</span>
+                        <h2 class="text-xl font-bold text-slate-900">Perbandingan Indonesia vs Global &amp; Peta Batas Kesehatan</h2>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                            DataReportal &amp; Statista
+                        </span>
+                        <span class="px-3 py-1 rounded-full text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200">
+                            DemandSage Global 2026
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Grid Visualisasi: Grouped Bar Chart & Custom SVG Scale -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 my-6">
+                    <!-- Grouped Bar Chart -->
+                    <div class="lg:col-span-7 bg-slate-50/80 p-5 rounded-2xl border border-slate-200/80">
+                        <div class="flex items-center justify-between mb-3">
+                            <div>
+                                <h3 class="text-sm font-bold text-slate-900">Durasi Harian: Total Internet vs Media Sosial (Jam/Hari)</h3>
+                                <p class="text-xs text-slate-500">Dilengkapi garis batas rekomendasi waktu layar rekreasi (Kemenkes/Alodokter)</p>
+                            </div>
+                        </div>
+                        <div class="h-64 w-full">
+                            <canvas id="chartRegionComparison"></canvas>
+                        </div>
+                        <p class="mt-3 text-xs text-slate-600 leading-relaxed">
+                            <strong>Interpretasi Audiens:</strong> Masyarakat Indonesia menghabiskan <strong><span id="comp-share-pct">42,1%</span></strong> dari total waktu internetnya hanya untuk media sosial, melampaui proporsi maupun durasi rata-rata global.
+                        </p>
+                    </div>
+
+                    <!-- Custom Responsive SVG Scale Diagram -->
+                    <div class="lg:col-span-5 bg-slate-50/80 p-5 rounded-2xl border border-slate-200/80 flex flex-col justify-between">
+                        <div>
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-700">Skala Visual Sekali Lihat</span>
+                            <h3 class="text-sm font-bold text-slate-900 mt-0.5">Peta Zona Durasi Layar Non-Kerja (Jam/Hari)</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Memetakan posisi Batas Aman Kemenkes, Rata-rata Global, Indonesia, dan Zona Risiko Tinggi</p>
+                        </div>
+
+                        <div class="w-full py-3">
+                            <svg id="svg-risk-scale" viewBox="0 0 420 190" class="w-full h-auto overflow-visible">
+                                <!-- Skala 0 sampai 5 jam -> x: 30 sampai 390 (72px per jam) -->
+                                <!-- Zona Aman: 0 - 2 jam (x: 30 - 174) -->
+                                <rect x="30" y="60" width="144" height="36" rx="6" fill="#0d9488" fill-opacity="0.22" stroke="#0d9488" stroke-width="1.5" />
+                                <!-- Zona Waspada: 2 - 3 jam (x: 174 - 246) -->
+                                <rect x="174" y="60" width="72" height="36" fill="#f59e0b" fill-opacity="0.25" stroke="#f59e0b" stroke-width="1.5" />
+                                <!-- Zona Risiko Tinggi: 3 - 5 jam (x: 246 - 390) -->
+                                <rect x="246" y="60" width="144" height="36" rx="6" fill="#e11d48" fill-opacity="0.20" stroke="#e11d48" stroke-width="1.5" />
+
+                                <!-- Label Zona -->
+                                <g font-family="Inter, sans-serif" font-size="9" font-weight="700" text-anchor="middle">
+                                    <text x="102" y="81" fill="#0f766e">ZONA AMAN (&le;2j)</text>
+                                    <text x="210" y="81" fill="#b45309">WASPADA</text>
+                                    <text x="318" y="81" fill="#be123c">RISIKO TINGGI (&gt;3j)</text>
+                                </g>
+
+                                <!-- Marker Batas Aman Kemenkes (2.00j -> x = 174) -->
+                                <line id="svg-line-limit" x1="174" y1="54" x2="174" y2="112" stroke="#0d9488" stroke-width="2.5" />
+                                <text id="svg-text-limit" x="155" y="128" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#0f766e" text-anchor="middle">Batas Aman (2,00j)</text>
+
+                                <!-- Marker Rata-rata Global Socmed (2.40j -> x = 202.8) -->
+                                <line id="svg-line-global" x1="202.8" y1="36" x2="202.8" y2="96" stroke="#6366f1" stroke-width="2.5" stroke-dasharray="3,2" />
+                                <circle id="svg-dot-global" cx="202.8" cy="78" r="5" fill="#6366f1" />
+                                <text id="svg-text-global" x="202.8" y="25" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#4338ca" text-anchor="middle">Global (2,40j)</text>
+
+                                <!-- Marker Rata-rata Indonesia Socmed (3.20j -> x = 260.4) -->
+                                <line id="svg-line-ri" x1="260.4" y1="45" x2="260.4" y2="114" stroke="#e11d48" stroke-width="3" />
+                                <polygon id="svg-diamond-ri" points="260.4,71 267.4,78 260.4,85 253.4,78" fill="#e11d48" />
+                                <text id="svg-text-ri" x="288" y="128" font-family="Inter, sans-serif" font-size="10" font-weight="800" fill="#be123c" text-anchor="middle">Indonesia (3,20j)</text>
+
+                                <!-- Sumbu X -->
+                                <line x1="30" y1="148" x2="390" y2="148" stroke="#94a3b8" stroke-width="1.5" />
+                                <g font-family="Inter, sans-serif" font-size="10" fill="#64748b" text-anchor="middle">
+                                    <text x="30" y="165">0 jam</text>
+                                    <text x="102" y="165">1 jam</text>
+                                    <text x="174" y="165">2 jam</text>
+                                    <text x="246" y="165">3 jam</text>
+                                    <text x="318" y="165">4 jam</text>
+                                    <text x="390" y="165">5+ jam</text>
+                                </g>
+                            </svg>
+                        </div>
+
+                        <div class="bg-white p-3.5 rounded-xl border border-slate-200 text-xs text-slate-600 leading-relaxed">
+                            <strong class="text-slate-900">Posisi Aktual:</strong> Rata-rata durasi media sosial warga Indonesia sudah memasuki <strong>Zona Risiko Tinggi (&gt; 3 jam/hari)</strong> apabila tidak diimbangi jeda istirahat mata.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabel Standarisasi Satuan (Prinsip 6: Konsistensi Data) -->
+                <div class="space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-teal-50/70 border border-teal-200/80 rounded-xl px-4 py-3">
+                        <div class="text-xs text-teal-950">
+                            <strong>Prinsip 6 Synchro (Konsistensi Data &amp; Standarisasi Satuan):</strong> Laporan <em>Statista — Waktu Penggunaan Media Mingguan di Indonesia 2026</em> memakai satuan <strong>jam/minggu</strong>. Seluruh data mingguan dikonversi dengan cara <strong>dibagi 7 (&divide; 7)</strong> menjadi <strong>jam/hari</strong> agar valid saat disandingkan dengan <em>DataReportal</em> dan standar harian <em>Kemenkes</em>.
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto rounded-xl border border-slate-200">
+                        <table class="min-w-full divide-y divide-slate-200 text-sm">
+                            <thead class="bg-slate-800 text-white">
+                                <tr>
+                                    <th class="px-4 py-3 text-left font-semibold">Indikator Perilaku Digital</th>
+                                    <th class="px-4 py-3 text-left font-semibold">Satuan Asli Laporan</th>
+                                    <th class="px-4 py-3 text-right font-semibold">Indonesia (Standar Harian)</th>
+                                    <th class="px-4 py-3 text-right font-semibold">Global (Standar Harian)</th>
+                                    <th class="px-4 py-3 text-right font-semibold">Selisih RI vs Global</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 bg-white text-xs sm:text-sm">
+                                <tr class="hover:bg-slate-50">
+                                    <td class="px-4 py-3 font-semibold text-slate-900">Total Durasi Akses Internet Harian</td>
+                                    <td class="px-4 py-3 text-slate-600">Jam &amp; Menit / Hari (DataReportal, Databoks, DemandSage)</td>
+                                    <td id="tbl-ri-internet" class="px-4 py-3 text-right font-mono font-bold text-slate-900">7,60 jam/hari</td>
+                                    <td id="tbl-gl-internet" class="px-4 py-3 text-right font-mono text-slate-700">6,65 jam/hari</td>
+                                    <td id="tbl-diff-internet" class="px-4 py-3 text-right font-mono font-semibold text-rose-600">+0,95 jam/hari</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50 bg-indigo-50/25">
+                                    <td class="px-4 py-3 font-semibold text-slate-900">Durasi Media Sosial Harian</td>
+                                    <td class="px-4 py-3 text-slate-600">Jam &amp; Menit / Hari (Statista &amp; DataReportal)</td>
+                                    <td id="tbl-ri-socmed" class="px-4 py-3 text-right font-mono font-bold text-indigo-700">3,20 jam/hari</td>
+                                    <td id="tbl-gl-socmed" class="px-4 py-3 text-right font-mono text-slate-700">2,40 jam/hari</td>
+                                    <td id="tbl-diff-socmed" class="px-4 py-3 text-right font-mono font-semibold text-rose-600">+0,80 jam/hari</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="px-4 py-3 font-semibold text-slate-900">Waktu Penggunaan Media Mingguan (&divide; 7)</td>
+                                    <td class="px-4 py-3 text-slate-600">Jam / Minggu (Statista 2026 &rarr; dibagi 7 hari)</td>
+                                    <td id="tbl-ri-weekly" class="px-4 py-3 text-right font-mono font-semibold text-slate-900">22,40 jam/mgg (&rarr; 3,20 j/hr)</td>
+                                    <td id="tbl-gl-weekly" class="px-4 py-3 text-right font-mono text-slate-700">16,80 jam/mgg (&rarr; 2,40 j/hr)</td>
+                                    <td id="tbl-diff-weekly" class="px-4 py-3 text-right font-mono font-semibold text-amber-700">+5,60 jam/mgg</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="px-4 py-3 font-semibold text-slate-900">Penetrasi Internet Populasi</td>
+                                    <td class="px-4 py-3 text-slate-600">Persentase Populasi (%) (Survei APJII 2026)</td>
+                                    <td id="tbl-ri-pen" class="px-4 py-3 text-right font-mono font-bold text-teal-700">80,50%</td>
+                                    <td class="px-4 py-3 text-right font-mono text-slate-700">68,00%</td>
+                                    <td class="px-4 py-3 text-right font-mono font-semibold text-teal-700">+12,50 poin</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 3: TREN & PERILAKU PLATFORM (PRINSIP 3 & PRINSIP 5 SYNCHRO)       -->
+        <!-- ===================================================================== -->
+        <section id="sec-trends" class="dashboard-section space-y-6 fade-in">
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-teal-600">Prinsip 3 &amp; 5: Tren Waktu &amp; Perilaku Platform</span>
+                        <h2 class="text-xl font-bold text-slate-900">Perkembangan Tahunan (2023–2027) &amp; Proporsi Platform Media Sosial RI</h2>
+                    </div>
+                    <span class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 text-slate-700">
+                        DataReportal 2026–2027 • APJII 2026 • Statista
+                    </span>
+                </div>
+
+                <!-- Grid Grafik: Line Chart Tren + Horizontal Bar Platform + Doughnut Tujuan -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 my-6">
+                    <!-- Line Chart Tren Tahunan -->
+                    <div class="lg:col-span-6 bg-slate-50/80 p-5 rounded-2xl border border-slate-200/80">
+                        <h3 class="text-sm font-bold text-slate-900">Tren Durasi Akses Internet &amp; Media Sosial RI (2023–2027)</h3>
+                        <p class="text-xs text-slate-500 mb-3">Proyeksi menuju laporan Digital 2026 &amp; 2027 (dalam jam/hari)</p>
+                        <div class="h-64 w-full">
+                            <canvas id="chartYearlyTrend"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Horizontal Bar Chart Platform Media Sosial Terpopuler -->
+                    <div class="lg:col-span-6 bg-slate-50/80 p-5 rounded-2xl border border-slate-200/80">
+                        <h3 class="text-sm font-bold text-slate-900">Platform Media Sosial Utama di Indonesia (% Pengguna Aktif)</h3>
+                        <p class="text-xs text-slate-500 mb-3">Tingkat adopsi platform teratas berdasarkan Statista &amp; APJII</p>
+                        <div class="h-64 w-full">
+                            <canvas id="chartTopPlatforms"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Baris Bawah Tab 3: Doughnut Tujuan Akses + Kartu Catatan Metodologi 2 Kolom -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-2">
+                    <div class="lg:col-span-5 bg-slate-50/80 p-5 rounded-2xl border border-slate-200/80">
+                        <h3 class="text-sm font-bold text-slate-900">Proporsi Waktu Berdasarkan Aktivitas Digital</h3>
+                        <p class="text-xs text-slate-500 mb-2">Alokasi durasi layar harian pengguna internet RI</p>
+                        <div class="h-56 w-full">
+                            <canvas id="chartUsagePurpose"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Kartu Catatan Metodologi (2 Kolom) -->
+                    <div class="lg:col-span-7 flex flex-col justify-between gap-4">
+                        <div class="p-5 rounded-2xl border border-indigo-200 bg-indigo-50/40">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-700">Catatan Metodologi 1</span>
+                            <h4 class="text-sm font-bold text-slate-900 mt-0.5 mb-1.5">Survei Populasi Nasional (APJII)</h4>
+                            <p class="text-xs text-slate-700 leading-relaxed">
+                                <strong>APJII</strong> menghitung tingkat penetrasi dan perilaku internet melalui wawancara langsung dengan sampel representatif penduduk Indonesia di seluruh provinsi (perkotaan maupun perdesaan). Data ini paling akurat menggambarkan <strong>cakupan populasi nasional</strong>.
+                            </p>
+                        </div>
+                        <div class="p-5 rounded-2xl border border-teal-200 bg-teal-50/40">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-teal-700">Catatan Metodologi 2</span>
+                            <h4 class="text-sm font-bold text-slate-900 mt-0.5 mb-1.5">Estimasi Pengguna Aktif Platform Digital (DataReportal &amp; Statista)</h4>
+                            <p class="text-xs text-slate-700 leading-relaxed">
+                                <strong>DataReportal &amp; Statista</strong> menggabungkan survei daring responden usia 16–64 tahun (GWI) serta data jangkauan akun iklan platform. Angka durasi layar cenderung lebih tinggi karena merepresentasikan pengguna digital aktif multi-perangkat (ponsel &amp; laptop).
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 4: BATASAN KESEHATAN & SIMULASI PRIBADI (PRINSIP 7 SYNCHRO)       -->
+        <!-- ===================================================================== -->
+        <section id="sec-health" class="dashboard-section space-y-6 fade-in">
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-teal-600">Prinsip 7: Interaktif &amp; Refleksi Kesehatan</span>
+                        <h2 class="text-xl font-bold text-slate-900">Simulasi Cek Screen Time Pribadi &amp; Panduan Batas Usia (IDAI / Kemenkes)</h2>
+                    </div>
+                    <span class="text-xs font-semibold px-3 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200">
+                        Aturan Mata Sehat: 20-20-20
+                    </span>
+                </div>
+
+                <!-- Kalkulator Simulasi Cek Screen Time Pribadi -->
+                <div class="my-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Kartu Kalkulator Gelap (bg-slate-900 text-white) -->
+                    <div class="lg:col-span-5 p-6 rounded-2xl bg-slate-900 text-white shadow-md flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-bold uppercase tracking-wider text-teal-300">Simulasi Cek Screen Time Pribadi</span>
+                                <span class="text-[11px] px-2 py-0.5 rounded bg-teal-500/20 text-teal-200 border border-teal-400/30">Real-Time</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-white mb-1">Bandingkan Durasi HP Kamu Sekarang</h3>
+                            <p class="text-xs text-slate-300 mb-4 leading-relaxed">
+                                Cek menu <em>Digital Wellbeing</em> / <em>Screen Time</em> di pengaturan HP kamu, lalu masukkan rata-rata jam harianmu di bawah ini:
+                            </p>
+
+                            <div class="space-y-4">
+                                <div>
+                                    <label for="userHoursInput" class="block text-xs font-semibold text-slate-300 mb-1.5">
+                                        Rata-Rata Screen Time Harian Kamu (Jam/Hari):
+                                    </label>
+                                    <div class="flex items-center gap-3">
+                                        <input type="number" id="userHoursInput" value="5.5" step="0.5" min="0" max="24" oninput="updatePersonalSim()" class="w-28 px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-white text-lg font-mono font-bold focus:outline-none focus:border-teal-400">
+                                        <span class="text-xs text-slate-400">jam/hari<br>(mis. 5,5 = 5 jam 30 mnt)</span>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label for="userAgeSelect" class="block text-xs font-semibold text-slate-300 mb-1.5">
+                                        Pilih Kategori Usia:
+                                    </label>
+                                    <select id="userAgeSelect" onchange="updatePersonalSim()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-white text-xs font-medium focus:outline-none focus:border-teal-400">
+                                        <option value="2.0" selected>Mahasiswa / Dewasa (18+ tahun) — Batas Rekreasi &le; 2,0 jam/hari</option>
+                                        <option value="2.0">Remaja / Pelajar (6–17 tahun) — Batas Rekreasi &le; 2,0 jam/hari</option>
+                                        <option value="1.0">Anak Prasekolah (2–5 tahun / IDAI) — Maksimal 1,0 jam/hari</option>
+                                        <option value="0.0">Bayi &amp; Batita (&lt; 2 tahun / IDAI) — Tidak Dianjurkan (0 jam)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-5 pt-4 border-t border-slate-800 text-[11px] text-slate-400">
+                            Panduan Kesehatan: <strong>Ayo Sehat Kemenkes</strong>, <strong>IDAI / Hello Sehat</strong> &amp; <strong>Alodokter</strong>.
+                        </div>
+                    </div>
+
+                    <!-- Hasil Evaluasi Real-Time (3 Metrik + Saran Aturan 20-20-20) -->
+                    <div class="lg:col-span-7 p-6 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-200">
+                            <div>
+                                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Status Kategori Risiko Kamu</span>
+                                <h4 id="sim-status-title" class="text-lg font-extrabold text-rose-700 mt-0.5">Melebihi Batas Sehat (+3,50 jam/hari)</h4>
+                            </div>
+                            <span id="sim-status-badge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 self-start sm:self-center">
+                                Melebihi Batas Sehat
+                            </span>
+                        </div>
+
+                        <!-- 3 Output Real-Time Utama -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
+                                <span class="text-slate-500 block">1. vs Rata-Rata Warga RI</span>
+                                <strong id="sim-vs-ri" class="text-base font-extrabold font-mono text-teal-700 mt-1 block">-2,10 jam/hari</strong>
+                                <span id="sim-vs-ri-desc" class="text-[11px] text-slate-500 block mt-0.5">Lebih rendah dari rata-rata RI</span>
+                            </div>
+                            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
+                                <span class="text-slate-500 block">2. vs Batas Sehat Kemenkes</span>
+                                <strong id="sim-vs-health" class="text-base font-extrabold font-mono text-rose-700 mt-1 block">+3,50 jam/hari</strong>
+                                <span id="sim-vs-health-desc" class="text-[11px] text-slate-500 block mt-0.5">Selisih dari ambang batas usia</span>
+                            </div>
+                            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
+                                <span class="text-slate-500 block">3. Akumulasi Tahunan</span>
+                                <strong id="sim-yearly-days" class="text-base font-extrabold font-mono text-indigo-700 mt-1 block">83,6 hari/tahun</strong>
+                                <span class="text-[11px] text-slate-500 block mt-0.5">Waktu menatap layar penuh</span>
+                            </div>
+                        </div>
+
+                        <!-- Saran Pencegahan Kelelahan Mata (Aturan 20-20-20) -->
+                        <div class="p-4 rounded-xl bg-white border border-teal-200 text-xs text-slate-700 leading-relaxed space-y-1.5">
+                            <strong class="text-teal-900 flex items-center gap-1.5">
+                                <svg class="w-4 h-4 text-teal-600 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                                Saran Pencegahan Kelelahan Mata (Aturan 20-20-20 — Ayo Sehat Kemenkes):
+                            </strong>
+                            <p id="sim-advice-text">
+                                Setiap <strong>20 menit</strong> menatap layar gawai atau laptop, alihkan pandangan ke objek berjarak <strong>20 kaki (~6 meter)</strong> selama minimal <strong>20 detik</strong> untuk merelaksasi otot mata. Aktifkan juga pengingat batas waktu aplikasi (App Timer) dan hentikan gawai 30–60 menit sebelum tidur.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabel Referensi Batas Screen Time Menurut Usia & Dampak Kesehatan -->
+                <div class="overflow-x-auto rounded-xl border border-slate-200">
+                    <table class="min-w-full divide-y divide-slate-200 text-sm">
+                        <thead class="bg-slate-800 text-white">
+                            <tr>
+                                <th class="px-4 py-3 text-left font-semibold">Kelompok Usia</th>
+                                <th class="px-4 py-3 text-left font-semibold">Batas Maksimal Harian</th>
+                                <th class="px-4 py-3 text-left font-semibold">Risiko Kesehatan Fisik/Mental</th>
+                                <th class="px-4 py-3 text-left font-semibold">Rekomendasi Pencegahan</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 bg-white text-xs sm:text-sm">
+                            <tr class="hover:bg-slate-50">
+                                <td class="px-4 py-3 font-semibold text-slate-900">Bayi &amp; Batita (&lt; 2 Tahun)<br><span class="text-[11px] font-normal text-teal-700">IDAI / Hello Sehat</span></td>
+                                <td class="px-4 py-3 text-rose-700 font-bold">0 Jam (Tidak Dianjurkan)<br><span class="text-[11px] font-normal text-slate-500">Kecuali video call keluarga</span></td>
+                                <td class="px-4 py-3 text-slate-600">Keterlambatan bicara (<em>speech delay</em>), gangguan konsentrasi, dan minimnya stimulasi motorik.</td>
+                                <td class="px-4 py-3 text-slate-600">Perbanyak interaksi tatap muka langsung, membaca buku bergambar, dan bermain fisik bersama orang tua.</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="px-4 py-3 font-semibold text-slate-900">Anak Prasekolah (2–5 Tahun)<br><span class="text-[11px] font-normal text-teal-700">IDAI / Hello Sehat</span></td>
+                                <td class="px-4 py-3 text-amber-700 font-bold">Maksimal 1 Jam / Hari<br><span class="text-[11px] font-normal text-slate-500">Wajib dengan pendampingan</span></td>
+                                <td class="px-4 py-3 text-slate-600">Gangguan jadwal tidur, emosi mudah tantrum, dan meningkatnya risiko obesitas anak.</td>
+                                <td class="px-4 py-3 text-slate-600">Pilih tayangan edukatif berkualitas, dampingi anak saat menonton, dan terapkan aturan bebas gawai saat makan.</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="px-4 py-3 font-semibold text-slate-900">Anak Sekolah &amp; Remaja (6–17 Tahun)<br><span class="text-[11px] font-normal text-teal-700">Ayo Sehat Kemenkes &amp; IDAI</span></td>
+                                <td class="px-4 py-3 text-teal-700 font-bold">Maksimal 2 Jam / Hari<br><span class="text-[11px] font-normal text-slate-500">Di luar kebutuhan belajar</span></td>
+                                <td class="px-4 py-3 text-slate-600">Miopia (mata minus), nyeri leher/punggung (<em>tech neck</em>), dan kecemasan sosial media.</td>
+                                <td class="px-4 py-3 text-slate-600">Terapkan aturan 20-20-20, jaga jarak mata ke layar 40–50 cm, dan dorong aktivitas olahraga luar ruang.</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50 bg-teal-50/25">
+                                <td class="px-4 py-3 font-semibold text-slate-900">Mahasiswa &amp; Dewasa (18+ Tahun)<br><span class="text-[11px] font-normal text-teal-700">Ayo Sehat Kemenkes &amp; Alodokter</span></td>
+                                <td class="px-4 py-3 text-teal-700 font-bold">&le; 2–3 Jam / Hari (Hiburan)<br><span class="text-[11px] font-normal text-slate-500">Di luar jam kerja/kuliah</span></td>
+                                <td class="px-4 py-3 text-slate-600"><em>Computer Vision Syndrome</em> (mata kering/perih), insomnia akibat cahaya biru, dan kelelahan mental.</td>
+                                <td class="px-4 py-3 text-slate-600">Gunakan <em>App Timer</em>, atur pencahayaan layar, dan hentikan penggunaan gawai 30–60 menit sebelum tidur.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 5: KESIMPULAN, REKOMENDASI AKSI & EKSPLORASI 11 SUMBER DATA       -->
+        <!-- ===================================================================== -->
+        <section id="sec-sources" class="dashboard-section space-y-6 fade-in">
+            <!-- Kotak Ringkasan Eksekutif & Rencana Tindak Lanjut (Grid 5:7) -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-teal-600">Alur Synchro: Data &rarr; Informasi &rarr; Insight &rarr; Keputusan</span>
+                        <h2 class="text-xl font-bold text-slate-900">Kesimpulan Presentasi &amp; Rencana Tindak Lanjut</h2>
+                    </div>
+                    <span class="text-xs font-semibold px-3 py-1 rounded-full bg-teal-600 text-white self-start sm:self-center">
+                        Siap Dipresentasikan
+                    </span>
+                </div>
+
+                <!-- Kotak Ringkasan Eksekutif (bg-gradient-to-br from-slate-900 to-slate-800) -->
+                <div class="p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800 text-white shadow-md">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-bold uppercase tracking-wider text-teal-300">Ringkasan Eksekutif (Naskah Penutup Presentasi)</span>
+                        <button onclick="copyExecutiveSummary()" class="text-xs font-semibold bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-lg text-teal-200 border border-white/15 transition flex items-center gap-1.5">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                            Salin Teks
+                        </button>
+                    </div>
+                    <blockquote id="exec-quote" class="text-sm text-slate-200 leading-relaxed italic border-l-4 border-teal-400 pl-4">
+                        “Berdasarkan sintesis 11 rujukan statistik dan medis (DataReportal, APJII, Databoks Katadata, Statista, DemandSage, Kemenkes RI, IDAI, dan Alodokter), durasi penggunaan internet dan media sosial harian masyarakat Indonesia berada di atas rata-rata global serta melampaui batas sehat waktu layar rekreasi (&le; 2 jam/hari di luar kerja atau belajar). Pengendalian screen time bukan berarti menjauhi teknologi, melainkan mengelola durasi hiburan digital secara sadar, menerapkan aturan 20-20-20 untuk menjaga kesehatan mata, dan menciptakan zona bebas gawai sebelum tidur.”
+                    </blockquote>
+                </div>
+
+                <!-- Rencana Tindak Lanjut (Grid 5:7) -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Kiri (5 Kolom): Keputusan Utama / Kesimpulan Akhir -->
+                    <div class="lg:col-span-5 p-5 rounded-2xl bg-teal-50/70 border border-teal-200 flex flex-col justify-between">
+                        <div>
+                            <span class="inline-block px-2.5 py-0.5 rounded-md bg-teal-600 text-white text-[11px] font-bold uppercase tracking-wider mb-2">
+                                Keputusan Utama
+                            </span>
+                            <h3 class="text-lg font-bold text-teal-950 mb-2">Perlukah Detoks Digital Total?</h3>
+                            <p class="text-xs text-teal-900 leading-relaxed mb-3">
+                                <strong>Tidak perlu berhenti total</strong>, karena internet dan gawai merupakan sarana utama produktivitas, kuliah, dan akses informasi. Yang dibutuhkan adalah <strong>Diet Digital Terukur (Digital Moderation)</strong>: memangkas porsi waktu layar rekreasi pasif (<em>doomscrolling</em>) agar kembali mendekati ambang sehat <strong>&le; 2 jam/hari</strong>.
+                            </p>
+                            <div class="bg-white p-3.5 rounded-xl border border-teal-200/80 text-xs space-y-1.5 text-slate-700">
+                                <strong class="text-slate-900 block">3 Perubahan Kebiasaan Paling Berdampak:</strong>
+                                <p>&bull; Mengalihkan 30–60 menit waktu media sosial ke aktivitas fisik/tatap muka.</p>
+                                <p>&bull; Mematikan notifikasi non-esensial selama jam belajar/bekerja.</p>
+                                <p>&bull; Mengganti kebiasaan melihat HP sebelum tidur dengan istirahat mata.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kanan (7 Kolom): 5 Langkah Praktis Menjaga Kesehatan Digital -->
+                    <div class="lg:col-span-7 space-y-2.5">
+                        <h3 class="text-base font-bold text-slate-900 mb-2">5 Langkah Praktis Menjaga Kesehatan Digital (Ayo Sehat Kemenkes &amp; Alodokter)</h3>
+                        <div class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs">
+                            <span class="w-6 h-6 rounded-lg bg-slate-900 text-white font-bold flex items-center justify-center shrink-0">1</span>
+                            <div><strong class="text-slate-900">Terapkan Aturan 20-20-20:</strong> Setiap 20 menit menatap layar, istirahatkan mata dengan melihat objek berjarak 20 kaki (~6 meter) selama minimal 20 detik.</div>
+                        </div>
+                        <div class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs">
+                            <span class="w-6 h-6 rounded-lg bg-slate-900 text-white font-bold flex items-center justify-center shrink-0">2</span>
+                            <div><strong class="text-slate-900">Aktifkan Pengatur Waktu Aplikasi (App Timer):</strong> Pasang batas harian pada aplikasi media sosial utama melalui fitur <em>Digital Wellbeing</em> / <em>Screen Time</em>.</div>
+                        </div>
+                        <div class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs">
+                            <span class="w-6 h-6 rounded-lg bg-slate-900 text-white font-bold flex items-center justify-center shrink-0">3</span>
+                            <div><strong class="text-slate-900">Terapkan Jam Malam Bebas Layar:</strong> Hentikan penggunaan ponsel minimal 30–60 menit sebelum tidur agar paparan cahaya biru tidak menekan hormon melatonin.</div>
+                        </div>
+                        <div class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs">
+                            <span class="w-6 h-6 rounded-lg bg-slate-900 text-white font-bold flex items-center justify-center shrink-0">4</span>
+                            <div><strong class="text-slate-900">Jaga Jarak Pandang &amp; Pencahayaan Layar:</strong> Pertahankan jarak mata ke layar sekitar 40–50 cm dengan posisi layar sedikit di bawah garis pandang mata.</div>
+                        </div>
+                        <div class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs">
+                            <span class="w-6 h-6 rounded-lg bg-slate-900 text-white font-bold flex items-center justify-center shrink-0">5</span>
+                            <div><strong class="text-slate-900">Evaluasi Laporan Mingguan Gawai:</strong> Tinjau grafik penggunaan layar setiap akhir pekan untuk memastikan durasi hiburan tetap terkendali.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabel Eksplorasi Indikator & 11 Sumber Data Interaktif -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-teal-600">Basis Data &amp; Referensi</span>
+                        <h3 class="text-lg font-bold text-slate-900">Eksplorasi Indikator &amp; 11 Sumber Rujukan Utama</h3>
+                        <p class="text-xs text-slate-500">Cari nama laporan/lembaga, filter kategori, atau urutkan daftar sumber data</p>
+                    </div>
+
+                    <!-- Kontrol Search, Filter Kategori, dan Sort -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="relative">
+                            <input type="text" id="searchSourceInput" onkeyup="renderSourceTable()" placeholder="Cari sumber (mis. APJII, Statista)..." class="pl-8 pr-3 py-1.5 text-xs rounded-xl border border-slate-300 focus:outline-none focus:border-teal-500 w-48">
+                            <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                        </div>
+                        <select id="filterCategorySelect" onchange="renderSourceTable()" class="px-3 py-1.5 text-xs rounded-xl border border-slate-300 bg-white focus:outline-none focus:border-teal-500">
+                            <option value="all">Semua (11)</option>
+                            <option value="Statistik RI">Statistik RI (6)</option>
+                            <option value="Statistik Global">Statistik Global (2)</option>
+                            <option value="Panduan Kesehatan">Panduan Kesehatan (3)</option>
+                        </select>
+                        <select id="sortSourceSelect" onchange="renderSourceTable()" class="px-3 py-1.5 text-xs rounded-xl border border-slate-300 bg-white focus:outline-none focus:border-teal-500">
+                            <option value="default">Urutkan: Nomor</option>
+                            <option value="title">Judul Laporan (A–Z)</option>
+                            <option value="publisher">Penerbit (A–Z)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Baris Informasi Jumlah Data Aktif -->
+                <div id="sourceFilterSummary" class="my-3 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200/70 text-xs text-slate-600 flex flex-wrap items-center justify-between gap-2">
+                    <span>Menampilkan <strong>11</strong> dari 11 sumber rujukan dashboard.</span>
+                    <span>Filter aktif: <strong class="text-slate-900">Semua Kategori</strong></span>
+                </div>
+
+                <!-- Tabel Responsif -->
+                <div class="overflow-x-auto rounded-xl border border-slate-200">
+                    <table class="min-w-full divide-y divide-slate-200 text-xs">
+                        <thead class="bg-slate-800 text-white">
+                            <tr>
+                                <th class="px-4 py-3 text-left font-semibold">No.</th>
+                                <th class="px-4 py-3 text-left font-semibold">Judul Laporan / Panduan</th>
+                                <th class="px-4 py-3 text-left font-semibold">Penerbit</th>
+                                <th class="px-4 py-3 text-left font-semibold">Kategori</th>
+                                <th class="px-4 py-3 text-left font-semibold">Metrik Utama &amp; Peran dalam Dashboard</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sourceTableBody" class="divide-y divide-slate-200 bg-white">
+                            <!-- Diisi otomatis via JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL EDITOR ANGKA LAPORAN (PRINSIP 7: MUDAH DIPERBARUI)              -->
+    <!-- ===================================================================== -->
+    <div id="dataModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-teal-600">Konfigurasi Terpusat (dashboardData)</span>
+                    <h3 class="text-lg font-bold text-slate-900">Sesuaikan Angka Statistik Laporan</h3>
+                </div>
+                <button onclick="closeDataModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <p class="text-xs text-slate-600 leading-relaxed">
+                Masukkan angka desimal (dalam <strong>jam/hari</strong> atau <strong>%</strong>) sesuai laporan resmi <em>DataReportal, APJII, atau Statista</em>. Seluruh kartu KPI, diagram skala SVG, dan grafik akan langsung diperbarui.
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Screen Time Harian RI (jam/hari)</label>
+                    <input type="number" step="0.05" id="edit-ri-internet" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Screen Time Global (jam/hari)</label>
+                    <input type="number" step="0.05" id="edit-gl-internet" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Media Sosial RI (jam/hari)</label>
+                    <input type="number" step="0.05" id="edit-ri-socmed" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Media Sosial Global (jam/hari)</label>
+                    <input type="number" step="0.05" id="edit-gl-socmed" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Penetrasi Internet APJII (%)</label>
+                    <input type="number" step="0.1" id="edit-ri-penetration" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Batas Sehat Kemenkes (jam/hari)</label>
+                    <input type="number" step="0.5" id="edit-health-limit" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono">
+                </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                <button onclick="resetDefaultData()" class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">
+                    Reset Simulasi Awal
+                </button>
+                <div class="flex items-center gap-2">
+                    <button onclick="closeDataModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-300 text-slate-700 hover:bg-slate-50">
+                        Batal
+                    </button>
+                    <button onclick="saveCustomData()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-teal-600 hover:bg-teal-500 text-white shadow-xs">
+                        Terapkan ke Dashboard
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- FOOTER                                                                -->
+    <!-- ===================================================================== -->
+    <footer class="bg-slate-900 text-slate-400 border-t border-slate-800 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+            <div>
+                <strong class="text-white">Dashboard Analisis Screen Time, Perilaku Internet &amp; Penggunaan Media Sosial</strong>
+                <p class="mt-0.5">Disusun berdasarkan 7 Prinsip Dashboard Efektif (Synchro) &amp; 11 Rujukan Statistik/Kesehatan.</p>
+            </div>
+            <div class="text-slate-500 text-left sm:text-right">
+                Gunakan tombol <em>Sesuaikan Data</em> atau edit objek <code>dashboardData</code> untuk pembaruan cepat.
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT: KONFIGURASI TERPUSAT, VISUALISASI & INTERAKTIVITAS        -->
+    <!-- ===================================================================== -->
+    <script>
+        // =========================================================================
+        // 1. OBJEK KONFIGURASI DATA TERPUSAT
+        // =========================================================================
+        const dashboardData = {
+            riInternetHours: 7.60,       // Sesuaikan dengan angka resmi laporan (DataReportal / Databoks Katadata, jam/hari)
+            globalInternetHours: 6.65,   // Sesuaikan dengan angka resmi laporan (DataReportal / DemandSage 2026, jam/hari)
+            riSocmedHours: 3.20,         // Sesuaikan dengan angka resmi laporan (Statista / DataReportal RI, jam/hari)
+            globalSocmedHours: 2.40,     // Sesuaikan dengan angka resmi laporan (Statista Global, jam/hari)
+            riPenetrationPct: 80.5,      // Sesuaikan dengan angka resmi laporan (Survei Penetrasi Internet APJII 2026, %)
+            riPenetrationGrowth: 1.0,    // Sesuaikan dengan angka resmi laporan (Pertumbuhan YoY APJII, poin persentase)
+            healthLimitHours: 2.00,      // Sesuaikan dengan angka resmi laporan (Batas waktu layar rekreasi Kemenkes / Alodokter, jam/hari)
+            yearlyLabels: ['2023', '2024', '2025', '2026 (Est.)', '2027 (Proyeksi)'],
+            yearlyInternetTrend: [7.63, 7.63, 7.55, 7.60, 7.65], // Sesuaikan dengan angka resmi laporan (DataReportal & APJII)
+            yearlySocmedTrend: [3.23, 3.18, 3.15, 3.20, 3.22],   // Sesuaikan dengan angka resmi laporan (DataReportal & Statista)
+            topPlatformLabels: ['WhatsApp', 'Instagram', 'TikTok', 'Facebook', 'YouTube / X'],
+            topPlatformPct: [90.9, 85.3, 73.5, 68.2, 61.4],      // Sesuaikan dengan angka resmi laporan (Statista & APJII)
+            usagePurposeLabels: [
+                'Hiburan & Video Pendek',
+                'Media Sosial & Pesan Instan',
+                'Mencari Informasi & Belajar',
+                'Belanja & Layanan Keuangan'
+            ],
+            usagePurposePct: [38, 32, 18, 12]                    // Sesuaikan dengan angka resmi laporan (APJII & DataReportal)
+        };
+
+        const initialSnapshot = JSON.parse(JSON.stringify(dashboardData));
+        const chartInstances = {};
+
+        // =========================================================================
+        // 2. DATA 11 SUMBER RUJUKAN STATISTIK & KESEHATAN
+        // =========================================================================
+        const referenceSources = [
+            {
+                id: 1,
+                title: 'Laporan Digital 2026: Indonesia',
+                publisher: 'DataReportal',
+                category: 'Statistik RI',
+                metricRole: 'Acuan utama durasi akses internet harian (jam/hari), durasi media sosial, dan alasan mengakses internet.'
+            },
+            {
+                id: 2,
+                title: 'Laporan Digital 2027: Indonesia',
+                publisher: 'DataReportal',
+                category: 'Statistik RI',
+                metricRole: 'Proyeksi tren durasi penggunaan internet dan media sosial masyarakat Indonesia tahun 2027.'
+            },
+            {
+                id: 3,
+                title: 'Buku Survei Penetrasi & Perilaku Internet 2026',
+                publisher: 'APJII',
+                category: 'Statistik RI',
+                metricRole: 'Tingkat penetrasi internet nasional (%) serta perilaku akses berdasarkan kelompok usia dan wilayah.'
+            },
+            {
+                id: 4,
+                title: 'Statistik Durasi Akses Internet Masyarakat RI',
+                publisher: 'Databoks Katadata',
+                category: 'Statistik RI',
+                metricRole: 'Kompilasi historis rata-rata durasi akses internet harian warga Indonesia.'
+            },
+            {
+                id: 5,
+                title: 'Waktu Penggunaan Media Mingguan di Indonesia 2026',
+                publisher: 'Statista',
+                category: 'Statistik RI',
+                metricRole: 'Durasi konsumsi media dalam jam/minggu (dikonversi dibagi 7 agar setara menjadi jam/hari).'
+            },
+            {
+                id: 6,
+                title: 'Statistik & Fakta Media Sosial di Indonesia',
+                publisher: 'Statista',
+                category: 'Statistik RI',
+                metricRole: 'Durasi harian penggunaan media sosial di Indonesia dan persentase pengguna aktif tiap platform.'
+            },
+            {
+                id: 7,
+                title: 'Statistik Penggunaan Media Sosial Harian Global',
+                publisher: 'Statista',
+                category: 'Statistik Global',
+                metricRole: 'Tolok ukur durasi media sosial harian rata-rata pengguna internet di seluruh dunia.'
+            },
+            {
+                id: 8,
+                title: 'Kompilasi Statistik Screen Time Global 2026',
+                publisher: 'DemandSage',
+                category: 'Statistik Global',
+                metricRole: 'Pembanding rata-rata total screen time harian global lintas perangkat (ponsel & desktop).'
+            },
+            {
+                id: 9,
+                title: 'Tips Menjaga Kesehatan Mata & Batas Gawai',
+                publisher: 'Ayo Sehat Kemenkes',
+                category: 'Panduan Kesehatan',
+                metricRole: 'Panduan aturan istirahat mata 20-20-20, jarak pandang layar, dan pembatasan waktu gawai harian.'
+            },
+            {
+                id: 10,
+                title: 'Panduan Batasan Screen Time Anak & Remaja Sesuai Usia',
+                publisher: 'Hello Sehat / IDAI',
+                category: 'Panduan Kesehatan',
+                metricRole: 'Standar batas maksimal screen time harian menurut kelompok usia (<2 thn, 2–5 thn, dan 6–17 thn).'
+            },
+            {
+                id: 11,
+                title: 'Dampak dan Batasan Screen Time Harian',
+                publisher: 'Alodokter',
+                category: 'Panduan Kesehatan',
+                metricRole: 'Batasan waktu layar rekreasi dewasa (<= 2–3 jam/hari) dan mitigasi risiko CVS serta gangguan tidur.'
+            }
+        ];
+
+        // Format angka desimal koma gaya Indonesia (mis. 7,60 atau 80,5%)
+        function fmt(num, digits = 2) {
+            return Number(num).toFixed(digits).replace('.', ',');
+        }
+
+        // =========================================================================
+        // 3. NAVIGASI TAB & TAMPILAN LENGKAP
+        // =========================================================================
+        function switchTab(tabName) {
+            const sections = document.querySelectorAll('.dashboard-section');
+            const tabs = document.querySelectorAll('.nav-tab');
+            const btnAll = document.getElementById('btn-mode-all');
+
+            tabs.forEach(t => {
+                t.classList.remove('tab-active');
+                t.classList.add('text-slate-300', 'hover:text-white', 'hover:bg-slate-800');
+            });
+
+            if (tabName === 'all') {
+                sections.forEach(sec => sec.classList.remove('hidden'));
+                btnAll.classList.add('bg-teal-600', 'border-teal-400');
+                btnAll.classList.remove('bg-white/10');
+                Object.values(chartInstances).forEach(c => c && c.resize());
+                showToast('Tampilan Lengkap aktif: semua 5 modul ditampilkan');
+                return;
+            }
+
+            btnAll.classList.remove('bg-teal-600', 'border-teal-400');
+            btnAll.classList.add('bg-white/10');
+
+            const activeBtn = document.querySelector(`.nav-tab[data-tab="${tabName}"]`);
+            if (activeBtn) {
+                activeBtn.classList.add('tab-active');
+                activeBtn.classList.remove('text-slate-300', 'hover:text-white', 'hover:bg-slate-800');
+            }
+
+            sections.forEach(sec => {
+                if (sec.id === `sec-${tabName}`) {
+                    sec.classList.remove('hidden');
+                } else {
+                    sec.classList.add('hidden');
+                }
+            });
+
+            Object.values(chartInstances).forEach(c => c && c.resize());
+        }
+
+        // =========================================================================
+        // 4. SALIN RINGKASAN PRESENTASI & TOAST NOTIFICATION
+        // =========================================================================
+        function copyExecutiveSummary() {
+            const text = document.getElementById('exec-quote').innerText.trim();
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => {
+                    showToast('Ringkasan presentasi berhasil disalin ke clipboard!');
+                }).catch(() => fallbackCopy(text));
+            } else {
+                fallbackCopy(text);
+            }
+        }
+
+        function fallbackCopy(text) {
+            const textArea = document.createElement('textarea');
+            textArea.value = text;
+            textArea.style.position = 'fixed';
+            textArea.style.left = '-9999px';
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Ringkasan presentasi berhasil disalin ke clipboard!');
+            } catch (err) {
+                showToast('Gagal menyalin teks secara otomatis.');
+            }
+            document.body.removeChild(textArea);
+        }
+
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3200);
+        }
+
+        // =========================================================================
+        // 5. SIMULASI CEK SCREEN TIME PRIBADI (REAL-TIME)
+        // =========================================================================
+        function updatePersonalSim() {
+            const userHours = parseFloat(document.getElementById('userHoursInput').value);
+            const ageLimit = parseFloat(document.getElementById('userAgeSelect').value);
+
+            if (isNaN(userHours) || userHours < 0) return;
+
+            const diffRI = userHours - dashboardData.riInternetHours;
+            const diffHealth = userHours - ageLimit;
+            const yearlyDays = (userHours * 365) / 24;
+
+            // 1. Selisih vs Rata-rata Warga RI
+            const vsRiEl = document.getElementById('sim-vs-ri');
+            vsRiEl.textContent = `${diffRI >= 0 ? '+' : ''}${fmt(diffRI)} jam/hari`;
+            vsRiEl.className = `text-base font-extrabold font-mono mt-1 block ${diffRI > 0 ? 'text-rose-700' : 'text-teal-700'}`;
+            document.getElementById('sim-vs-ri-desc').textContent = diffRI > 0
+                ? 'Di atas rata-rata warga RI'
+                : 'Lebih rendah dari rata-rata RI';
+
+            // 2. Selisih vs Batas Sehat Kemenkes/Alodokter
+            const vsHealthEl = document.getElementById('sim-vs-health');
+            vsHealthEl.textContent = `${diffHealth >= 0 ? '+' : ''}${fmt(diffHealth)} jam/hari`;
+            vsHealthEl.className = `text-base font-extrabold font-mono mt-1 block ${diffHealth > 0 ? 'text-rose-700' : 'text-teal-700'}`;
+            document.getElementById('sim-vs-health-desc').textContent = ageLimit === 0
+                ? 'IDAI: 0 jam untuk usia < 2 thn'
+                : `Batas kategori usia: ${fmt(ageLimit)} jam`;
+
+            // 3. Proyeksi Tahunan
+            document.getElementById('sim-yearly-days').textContent = `${fmt(yearlyDays, 1)} hari/tahun`;
+
+            // 4. Status Risiko & Saran 20-20-20
+            const titleEl = document.getElementById('sim-status-title');
+            const badgeEl = document.getElementById('sim-status-badge');
+            const adviceEl = document.getElementById('sim-advice-text');
+
+            if (diffHealth <= 0) {
+                titleEl.textContent = `Zona Aman — Sesuai Batas Sehat (${fmt(userHours)} jam/hari)`;
+                titleEl.className = 'text-lg font-extrabold text-teal-700 mt-0.5';
+                badgeEl.textContent = 'Zona Aman';
+                badgeEl.className = 'inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-teal-100 text-teal-800 self-start sm:self-center';
+                adviceEl.innerHTML = 'Kebiasaan penggunaan layarmu masih dalam batas aman sesuai anjuran kesehatan. Tetap terapkan <strong>aturan 20-20-20</strong> (setiap 20 menit melihat layar, istirahatkan mata 20 detik dengan melihat objek berjarak 20 kaki / 6 meter) agar mata tetap bugar.';
+            } else if (diffHealth <= 2.0) {
+                titleEl.textContent = `Zona Waspada — Melebihi Batas (+${fmt(diffHealth)} jam/hari)`;
+                titleEl.className = 'text-lg font-extrabold text-amber-700 mt-0.5';
+                badgeEl.textContent = 'Zona Waspada';
+                badgeEl.className = 'inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 self-start sm:self-center';
+                adviceEl.innerHTML = 'Durasi layarmu mulai melewati batas sehat harian. Terapkan <strong>aturan 20-20-20</strong> secara disiplin, kurangi porsi layar hiburan non-kuliah/kerja, dan aktifkan filter cahaya biru saat malam hari.';
+            } else {
+                titleEl.textContent = `Melebihi Batas Sehat (+${fmt(diffHealth)} jam/hari)`;
+                titleEl.className = 'text-lg font-extrabold text-rose-700 mt-0.5';
+                badgeEl.textContent = 'Melebihi Batas Sehat';
+                badgeEl.className = 'inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 self-start sm:self-center';
+                adviceEl.innerHTML = 'Durasi layarmu jauh melampaui batas sehat rekreasi harian (Kemenkes/Alodokter). Wajib terapkan <strong>aturan 20-20-20</strong> setiap 20 menit untuk mencegah kelelahan mata digital (CVS), pasang <strong>App Timer</strong> pada media sosial, dan hentikan gawai 30–60 menit sebelum tidur.';
+            }
+        }
+
+        // =========================================================================
+        // 6. TABEL EKSPLORASI 11 SUMBER DATA INTERAKTIF
+        // =========================================================================
+        function renderSourceTable() {
+            const searchQuery = document.getElementById('searchSourceInput').value.toLowerCase().trim();
+            const catFilter = document.getElementById('filterCategorySelect').value;
+            const sortBy = document.getElementById('sortSourceSelect').value;
+
+            let filtered = referenceSources.filter(item => {
+                const matchText = item.title.toLowerCase().includes(searchQuery) ||
+                                  item.publisher.toLowerCase().includes(searchQuery) ||
+                                  item.metricRole.toLowerCase().includes(searchQuery);
+                const matchCat = (catFilter === 'all') || (item.category === catFilter);
+                return matchText && matchCat;
+            });
+
+            if (sortBy === 'title') {
+                filtered.sort((a, b) => a.title.localeCompare(b.title));
+            } else if (sortBy === 'publisher') {
+                filtered.sort((a, b) => a.publisher.localeCompare(b.publisher));
+            } else {
+                filtered.sort((a, b) => a.id - b.id);
+            }
+
+            const tbody = document.getElementById('sourceTableBody');
+            tbody.innerHTML = '';
+
+            filtered.forEach(item => {
+                let badgeClass = 'bg-teal-100 text-teal-800';
+                if (item.category === 'Statistik Global') badgeClass = 'bg-indigo-100 text-indigo-800';
+                else if (item.category === 'Panduan Kesehatan') badgeClass = 'bg-amber-100 text-amber-800';
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50 transition';
+                tr.innerHTML = `
+                    <td class="px-4 py-3 text-slate-500 font-mono">${item.id}</td>
+                    <td class="px-4 py-3 font-semibold text-slate-900">${item.title}</td>
+                    <td class="px-4 py-3 font-medium text-slate-700 whitespace-nowrap">${item.publisher}</td>
+                    <td class="px-4 py-3 whitespace-nowrap">
+                        <span class="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${badgeClass}">
+                            ${item.category}
+                        </span>
+                    </td>
+                    <td class="px-4 py-3 text-slate-600 leading-relaxed">${item.metricRole}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById('sourceFilterSummary').innerHTML = `
+                <span>Menampilkan <strong>${filtered.length}</strong> dari ${referenceSources.length} sumber rujukan utama.</span>
+                <span>Kategori aktif: <strong class="text-slate-900">${catFilter === 'all' ? 'Semua Kategori' : catFilter}</strong></span>
+            `;
+        }
+
+        // =========================================================================
+        // 7. SINKRONISASI KPI, SVG & GRAFIK SAAT DATA DIUBAH
+        // =========================================================================
+        function syncAllMetrics() {
+            const d = dashboardData;
+            const diffInternet = d.riInternetHours - d.globalInternetHours;
+            const diffSocmed = d.riSocmedHours - d.globalSocmedHours;
+            const overKemenkesTotal = d.riInternetHours - d.healthLimitHours;
+            const overKemenkesSocmed = d.riSocmedHours - d.healthLimitHours;
+            const socmedShare = (d.riSocmedHours / d.riInternetHours) * 100;
+
+            // KPI 1: Screen Time Harian RI vs Batas Sehat Kemenkes
+            document.getElementById('kpi-ri-internet').textContent = fmt(d.riInternetHours);
+            document.getElementById('kpi-kemenkes-ref').innerHTML = `&le; ${fmt(d.healthLimitHours, 0)}–3 jam`;
+            document.getElementById('kpi-ri-internet-badge').textContent = `${overKemenkesTotal >= 0 ? '+' : ''}${fmt(overKemenkesTotal)} jam vs Batas Sehat`;
+
+            // KPI 2: Media Sosial Harian RI vs Global
+            document.getElementById('kpi-ri-socmed').textContent = fmt(d.riSocmedHours);
+            document.getElementById('kpi-global-socmed-ref').textContent = `${fmt(d.globalSocmedHours)} jam`;
+            document.getElementById('kpi-ri-socmed-badge').textContent = `${diffSocmed >= 0 ? '+' : ''}${fmt(diffSocmed)} jam vs Global`;
+
+            // KPI 3: Penetrasi Internet RI
+            document.getElementById('kpi-ri-penetration').textContent = `${fmt(d.riPenetrationPct, 1)}%`;
+            document.getElementById('kpi-pen-growth').textContent = `+${fmt(d.riPenetrationGrowth, 1)} poin YoY`;
+
+            // KPI 4: Status Risiko Kesehatan Digital
+            const riskTitleEl = document.getElementById('kpi-risk-status');
+            const riskBadgeEl = document.getElementById('kpi-risk-badge');
+            if (overKemenkesSocmed <= 0) {
+                riskTitleEl.textContent = 'Zona Aman';
+                riskTitleEl.className = 'text-2xl font-extrabold text-teal-600';
+                riskBadgeEl.textContent = 'Sesuai Batas Rekreasi';
+                riskBadgeEl.className = 'inline-flex items-center px-2 py-0.5 rounded-md font-semibold bg-teal-100 text-teal-800';
+            } else if (overKemenkesSocmed <= 1.0) {
+                riskTitleEl.textContent = 'Waspada';
+                riskTitleEl.className = 'text-2xl font-extrabold text-amber-600';
+                riskBadgeEl.textContent = 'Mendekati Ambang Tinggi';
+                riskBadgeEl.className = 'inline-flex items-center px-2 py-0.5 rounded-md font-semibold bg-amber-100 text-amber-800';
+            } else {
+                riskTitleEl.textContent = 'Melebihi Batas';
+                riskTitleEl.className = 'text-2xl font-extrabold text-rose-600';
+                riskBadgeEl.textContent = 'Risiko Kelelahan Mata';
+                riskBadgeEl.className = 'inline-flex items-center px-2 py-0.5 rounded-md font-semibold bg-rose-100 text-rose-800';
+            }
+
+            // Konteks & Summary Bar Tab 1
+            document.getElementById('ctx-ri-socmed').textContent = fmt(d.riSocmedHours);
+            document.getElementById('ctx-gl-socmed').textContent = fmt(d.globalSocmedHours);
+            document.getElementById('summary-ri-total').textContent = `${fmt(d.riInternetHours)} jam/hari`;
+            document.getElementById('summary-ri-socmed').textContent = `${fmt(d.riSocmedHours)} jam/hari`;
+            document.getElementById('summary-health-cap').innerHTML = `&le; ${fmt(d.healthLimitHours)} jam/hari`;
+
+            // Tab 2 Table & Insights
+            document.getElementById('comp-share-pct').textContent = `${fmt(socmedShare, 1)}%`;
+            document.getElementById('tbl-ri-internet').textContent = `${fmt(d.riInternetHours)} jam/hari`;
+            document.getElementById('tbl-gl-internet').textContent = `${fmt(d.globalInternetHours)} jam/hari`;
+            document.getElementById('tbl-diff-internet').textContent = `${diffInternet >= 0 ? '+' : ''}${fmt(diffInternet)} jam/hari`;
+
+            document.getElementById('tbl-ri-socmed').textContent = `${fmt(d.riSocmedHours)} jam/hari`;
+            document.getElementById('tbl-gl-socmed').textContent = `${fmt(d.globalSocmedHours)} jam/hari`;
+            document.getElementById('tbl-diff-socmed').textContent = `${diffSocmed >= 0 ? '+' : ''}${fmt(diffSocmed)} jam/hari`;
+
+            document.getElementById('tbl-ri-weekly').innerHTML = `${fmt(d.riSocmedHours * 7)} jam/mgg (&rarr; ${fmt(d.riSocmedHours)} j/hr)`;
+            document.getElementById('tbl-gl-weekly').innerHTML = `${fmt(d.globalSocmedHours * 7)} jam/mgg (&rarr; ${fmt(d.globalSocmedHours)} j/hr)`;
+            document.getElementById('tbl-diff-weekly').textContent = `${diffSocmed >= 0 ? '+' : ''}${fmt(diffSocmed * 7)} jam/mgg`;
+            document.getElementById('tbl-ri-pen').textContent = `${fmt(d.riPenetrationPct)}%`;
+
+            // Update Posisi Marker SVG Skala Visual (x: 30..390 untuk 0..5 jam -> 72px per jam)
+            const clampX = (hrs) => Math.max(30, Math.min(390, 30 + hrs * 72));
+            const xLimit = clampX(d.healthLimitHours);
+            const xGlobal = clampX(d.globalSocmedHours);
+            const xRI = clampX(d.riSocmedHours);
+
+            document.getElementById('svg-line-limit').setAttribute('x1', xLimit);
+            document.getElementById('svg-line-limit').setAttribute('x2', xLimit);
+            document.getElementById('svg-text-limit').setAttribute('x', Math.max(70, xLimit - 18));
+            document.getElementById('svg-text-limit').textContent = `Batas Aman (${fmt(d.healthLimitHours)}j)`;
+
+            document.getElementById('svg-line-global').setAttribute('x1', xGlobal);
+            document.getElementById('svg-line-global').setAttribute('x2', xGlobal);
+            document.getElementById('svg-dot-global').setAttribute('cx', xGlobal);
+            document.getElementById('svg-text-global').setAttribute('x', xGlobal);
+            document.getElementById('svg-text-global').textContent = `Global (${fmt(d.globalSocmedHours)}j)`;
+
+            document.getElementById('svg-line-ri').setAttribute('x1', xRI);
+            document.getElementById('svg-line-ri').setAttribute('x2', xRI);
+            document.getElementById('svg-diamond-ri').setAttribute('points', `${xRI},71 ${xRI + 7},78 ${xRI},85 ${xRI - 7},78`);
+            document.getElementById('svg-text-ri').setAttribute('x', Math.min(350, xRI + 24));
+            document.getElementById('svg-text-ri').textContent = `Indonesia (${fmt(d.riSocmedHours)}j)`;
+
+            // Update Charts
+            if (chartInstances.overview) {
+                chartInstances.overview.data.datasets[0].data = [
+                    d.riInternetHours,
+                    d.globalInternetHours,
+                    d.riSocmedHours,
+                    d.globalSocmedHours,
+                    d.healthLimitHours
+                ];
+                chartInstances.overview.options.plugins.annotation.annotations.healthLine.xMin = d.healthLimitHours;
+                chartInstances.overview.options.plugins.annotation.annotations.healthLine.xMax = d.healthLimitHours;
+                chartInstances.overview.update();
+            }
+
+            if (chartInstances.comparison) {
+                chartInstances.comparison.data.datasets[0].data = [d.riInternetHours, d.riSocmedHours];
+                chartInstances.comparison.data.datasets[1].data = [d.globalInternetHours, d.globalSocmedHours];
+                chartInstances.comparison.options.plugins.annotation.annotations.limitLine.yMin = d.healthLimitHours;
+                chartInstances.comparison.options.plugins.annotation.annotations.limitLine.yMax = d.healthLimitHours;
+                chartInstances.comparison.update();
+            }
+
+            updatePersonalSim();
+        }
+
+        // =========================================================================
+        // 8. MODAL EDITOR DATA
+        // =========================================================================
+        function openDataModal() {
+            document.getElementById('edit-ri-internet').value = dashboardData.riInternetHours;
+            document.getElementById('edit-gl-internet').value = dashboardData.globalInternetHours;
+            document.getElementById('edit-ri-socmed').value = dashboardData.riSocmedHours;
+            document.getElementById('edit-gl-socmed').value = dashboardData.globalSocmedHours;
+            document.getElementById('edit-ri-penetration').value = dashboardData.riPenetrationPct;
+            document.getElementById('edit-health-limit').value = dashboardData.healthLimitHours;
+            document.getElementById('dataModal').classList.remove('hidden');
+        }
+
+        function closeDataModal() {
+            document.getElementById('dataModal').classList.add('hidden');
+        }
+
+        function saveCustomData() {
+            const riInt = parseFloat(document.getElementById('edit-ri-internet').value);
+            const glInt = parseFloat(document.getElementById('edit-gl-internet').value);
+            const riSoc = parseFloat(document.getElementById('edit-ri-socmed').value);
+            const glSoc = parseFloat(document.getElementById('edit-gl-socmed').value);
+            const riPen = parseFloat(document.getElementById('edit-ri-penetration').value);
+            const hLim  = parseFloat(document.getElementById('edit-health-limit').value);
+
+            if ([riInt, glInt, riSoc, glSoc, riPen, hLim].some(v => isNaN(v) || v < 0)) {
+                showToast('Masukkan angka positif yang valid pada seluruh kolom.');
+                return;
+            }
+
+            dashboardData.riInternetHours = riInt;
+            dashboardData.globalInternetHours = glInt;
+            dashboardData.riSocmedHours = riSoc;
+            dashboardData.globalSocmedHours = glSoc;
+            dashboardData.riPenetrationPct = riPen;
+            dashboardData.healthLimitHours = hLim;
+
+            syncAllMetrics();
+            closeDataModal();
+            showToast('Seluruh grafik & indikator berhasil diperbarui!');
+        }
+
+        function resetDefaultData() {
+            Object.assign(dashboardData, JSON.parse(JSON.stringify(initialSnapshot)));
+            syncAllMetrics();
+            closeDataModal();
+            showToast('Data dikembalikan ke baseline simulasi awal.');
+        }
+
+        // =========================================================================
+        // 9. INISIALISASI SELURUH GRAFIK CHART.JS
+        // =========================================================================
+        function initCharts() {
+            Chart.defaults.font.family = "'Inter', sans-serif";
+            Chart.defaults.color = '#475569';
+
+            // CHART 1 (Tab 1): Horizontal Bar Chart Perbandingan Benchmark
+            chartInstances.overview = new Chart(document.getElementById('chartOverviewBenchmark').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: [
+                        'Total Internet RI (DataReportal/Databoks)',
+                        'Total Internet Global (DemandSage)',
+                        'Media Sosial RI (Statista/DataReportal)',
+                        'Media Sosial Global (Statista)',
+                        'Batas Sehat Rekreasi (Kemenkes/Alodokter)'
+                    ],
+                    datasets: [{
+                        label: 'Durasi (Jam/Hari)',
+                        data: [
+                            dashboardData.riInternetHours,
+                            dashboardData.globalInternetHours,
+                            dashboardData.riSocmedHours,
+                            dashboardData.globalSocmedHours,
+                            dashboardData.healthLimitHours
+                        ],
+                        backgroundColor: ['#0f172a', '#64748b', '#6366f1', '#94a3b8', '#0d9488'],
+                        borderRadius: 8,
+                        barPercentage: 0.62
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => ` ${fmt(ctx.parsed.x)} jam/hari`
+                            }
+                        },
+                        annotation: {
+                            annotations: {
+                                healthLine: {
+                                    type: 'line',
+                                    xMin: dashboardData.healthLimitHours,
+                                    xMax: dashboardData.healthLimitHours,
+                                    borderColor: '#e11d48',
+                                    borderWidth: 2,
+                                    borderDash: [5, 5],
+                                    label: {
+                                        display: true,
+                                        content: 'Batas Sehat Kemenkes',
+                                        position: 'start',
+                                        backgroundColor: '#e11d48',
+                                        color: '#ffffff',
+                                        font: { size: 10, weight: 'bold' }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            min: 0,
+                            max: 10,
+                            grid: { color: '#f1f5f9' },
+                            ticks: { callback: (v) => v + ' j' }
+                        },
+                        y: {
+                            grid: { display: false },
+                            ticks: { font: { weight: '600', size: 11 } }
+                        }
+                    }
+                }
+            });
+
+            // CHART 2 (Tab 2): Grouped Bar Chart Indonesia vs Global
+            chartInstances.comparison = new Chart(document.getElementById('chartRegionComparison').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: ['Total Akses Internet Harian', 'Khusus Media Sosial Harian'],
+                    datasets: [
+                        {
+                            label: 'Indonesia',
+                            data: [dashboardData.riInternetHours, dashboardData.riSocmedHours],
+                            backgroundColor: '#0d9488',
+                            borderRadius: 8,
+                            barPercentage: 0.65,
+                            categoryPercentage: 0.6
+                        },
+                        {
+                            label: 'Rata-Rata Global',
+                            data: [dashboardData.globalInternetHours, dashboardData.globalSocmedHours],
+                            backgroundColor: '#6366f1',
+                            borderRadius: 8,
+                            barPercentage: 0.65,
+                            categoryPercentage: 0.6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: { boxWidth: 12, font: { size: 11, weight: '600' } }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => ` ${ctx.dataset.label}: ${fmt(ctx.parsed.y)} jam/hari`
+                            }
+                        },
+                        annotation: {
+                            annotations: {
+                                limitLine: {
+                                    type: 'line',
+                                    yMin: dashboardData.healthLimitHours,
+                                    yMax: dashboardData.healthLimitHours,
+                                    borderColor: '#e11d48',
+                                    borderWidth: 2,
+                                    borderDash: [5, 5],
+                                    label: {
+                                        display: true,
+                                        content: 'Batas Sehat Rekreasi (Kemenkes)',
+                                        position: 'end',
+                                        backgroundColor: '#e11d48',
+                                        color: '#ffffff',
+                                        font: { size: 10, weight: 'bold' }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 10,
+                            title: { display: true, text: 'Durasi (Jam/Hari)', font: { size: 11, weight: '600' } }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { weight: '600', size: 11 } }
+                        }
+                    }
+                }
+            });
+
+            // CHART 3 (Tab 3): Line Chart Tren Tahunan
+            chartInstances.trend = new Chart(document.getElementById('chartYearlyTrend').getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: dashboardData.yearlyLabels,
+                    datasets: [
+                        {
+                            label: 'Total Internet RI (Jam/Hari)',
+                            data: dashboardData.yearlyInternetTrend,
+                            borderColor: '#0d9488',
+                            backgroundColor: 'rgba(13, 148, 136, 0.14)',
+                            fill: true,
+                            tension: 0.35,
+                            pointRadius: 4,
+                            borderWidth: 2.5
+                        },
+                        {
+                            label: 'Media Sosial RI (Jam/Hari)',
+                            data: dashboardData.yearlySocmedTrend,
+                            borderColor: '#6366f1',
+                            backgroundColor: 'rgba(99, 102, 241, 0.14)',
+                            fill: true,
+                            tension: 0.35,
+                            pointRadius: 4,
+                            borderWidth: 2.5
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: { boxWidth: 12, font: { size: 11, weight: '600' } }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => ` ${ctx.dataset.label}: ${fmt(ctx.parsed.y)} jam/hari`
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            min: 0,
+                            max: 10,
+                            title: { display: true, text: 'Jam / Hari', font: { size: 11, weight: '600' } }
+                        },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+
+            // CHART 4 (Tab 3): Horizontal Bar Platform Media Sosial Utama RI
+            chartInstances.platforms = new Chart(document.getElementById('chartTopPlatforms').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: dashboardData.topPlatformLabels,
+                    datasets: [{
+                        label: '% Pengguna Internet RI',
+                        data: dashboardData.topPlatformPct,
+                        backgroundColor: ['#0d9488', '#6366f1', '#0f172a', '#f59e0b', '#64748b'],
+                        borderRadius: 8,
+                        barPercentage: 0.6
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => ` ${fmt(ctx.parsed.x, 1)}% pengguna internet`
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            min: 0,
+                            max: 100,
+                            ticks: { callback: (v) => v + '%' }
+                        },
+                        y: {
+                            grid: { display: false },
+                            ticks: { font: { weight: '600', size: 11 } }
+                        }
+                    }
+                }
+            });
+
+            // CHART 5 (Tab 3): Doughnut Tujuan Penggunaan Internet
+            chartInstances.purpose = new Chart(document.getElementById('chartUsagePurpose').getContext('2d'), {
+                type: 'doughnut',
+                data: {
+                    labels: dashboardData.usagePurposeLabels,
+                    datasets: [{
+                        data: dashboardData.usagePurposePct,
+                        backgroundColor: ['#0d9488', '#6366f1', '#f59e0b', '#64748b'],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '62%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { boxWidth: 11, padding: 10, font: { size: 10.5, weight: '600' } }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => ` ${ctx.label}: ${ctx.parsed}%`
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Inisialisasi saat halaman siap
+        window.addEventListener('DOMContentLoaded', () => {
+            initCharts();
+            syncAllMetrics();
+            renderSourceTable();
+            switchTab('overview');
+        });
+    </script>
+</body>
+</html>
